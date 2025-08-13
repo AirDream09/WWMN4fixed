@@ -3,339 +3,485 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Kinder-Quiz (10–13) — 2 Spieler</title>
+<title>2-Spieler Quiz (10–13) – 5 Kategorien</title>
 <style>
   :root{
-    --bg:#0f1724; --card:#111827; --accent:#06b6d4; --neon:#34d399;
-    --text:#e6eef6; --muted:#9aa6b2;
+    --bg:#0b1220; --panel:#0f172a; --card:#111827; --muted:#9aa6b2;
+    --text:#e6eef6; --accent:#22d3ee; --win:#34d399; --lose:#ef4444; --warn:#f59e0b;
+    --btn:#1f2937; --btnText:#e6eef6; --shadow:0 8px 30px rgba(2,6,23,.45);
   }
-  html,body{height:100%;margin:0;font-family:Inter,Segoe UI,system-ui,Arial,sans-serif;background:linear-gradient(180deg,#071028 0%, #082034 100%);color:var(--text);}
-  .wrap{max-width:920px;margin:28px auto;padding:18px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));box-shadow:0 6px 30px rgba(3,7,18,0.6);}
-  header{display:flex;gap:16px;align-items:center;justify-content:space-between}
-  h1{margin:0;font-size:20px}
-  .meta{color:var(--muted);font-size:13px}
-  .controls{display:flex;gap:8px;align-items:center}
-  select, button{padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:var(--text);cursor:pointer}
-  .grid{display:grid;grid-template-columns:1fr 320px;gap:18px;margin-top:16px}
-  .card{background:var(--card);padding:14px;border-radius:10px;box-shadow:0 4px 18px rgba(2,6,23,0.6)}
-  .question{font-size:18px;margin-bottom:12px}
-  .answers{display:grid;gap:8px}
-  .ans-btn{padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--text);text-align:left;font-size:15px}
-  .ans-btn:hover{transform:translateY(-2px)}
-  .correct{background:linear-gradient(90deg,rgba(52,211,153,0.12),rgba(52,211,153,0.06));border-color:rgba(34,197,94,0.6);color:var(--neon);font-weight:700}
-  .wrong{background:linear-gradient(90deg,rgba(239,68,68,0.06),rgba(239,68,68,0.03));border-color:rgba(239,68,68,0.5);color:#ffb4b4}
-  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-  .players{display:flex;flex-direction:column;gap:10px}
-  .player{display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:8px;background:linear-gradient(180deg,rgba(255,255,255,0.01),transparent)}
-  .active{outline:2px solid rgba(6,182,212,0.18);box-shadow:0 6px 14px rgba(6,182,212,0.06)}
-  .big{font-size:20px;font-weight:700}
-  footer{margin-top:14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
-  .muted{color:var(--muted);font-size:13px}
-  .small{font-size:13px}
-  .btn-ghost{background:transparent;border:1px dashed rgba(255,255,255,0.04)}
-  code{background:rgba(255,255,255,0.02);padding:4px;border-radius:6px;color:var(--muted)}
-  @media (max-width:900px){.grid{grid-template-columns:1fr;}.wrap{margin:12px}}
+  .light{
+    --bg:#f6f8fb; --panel:#ffffff; --card:#ffffff; --muted:#6b7280;
+    --text:#0f172a; --accent:#0ea5e9; --win:#16a34a; --lose:#dc2626; --warn:#d97706;
+    --btn:#0ea5e9; --btnText:#ffffff; --shadow:0 8px 24px rgba(2,6,23,.12);
+  }
+
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; font-family: Inter, ui-sans-serif, system-ui, Segoe UI, Arial, sans-serif;
+    background: radial-gradient(1200px 800px at 20% -10%, rgba(34,211,238,.12), transparent 40%),
+                radial-gradient(900px 700px at 120% 20%, rgba(52,211,153,.10), transparent 40%),
+                var(--bg);
+    color:var(--text);
+    transition: background .3s ease,color .3s ease;
+  }
+  .app{max-width:1100px;margin:18px auto;padding:16px}
+  header{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px
+  }
+  h1{font-size:20px;margin:0}
+  .muted{color:var(--muted)}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .btn{
+    border:none;border-radius:14px;padding:10px 14px;background:var(--btn);color:var(--btnText);
+    cursor:pointer;box-shadow: var(--shadow);transition: transform .06s ease, opacity .2s;
+    font-weight:600
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:transparent;color:var(--text);border:1px dashed rgba(255,255,255,.1)}
+  .btn.small{padding:8px 12px;border-radius:12px;font-size:13px}
+  .grid{display:grid;grid-template-columns:280px 1fr;gap:16px}
+  @media (max-width:980px){.grid{grid-template-columns:1fr}}
+  .side, .main{background:var(--panel);border-radius:16px;padding:14px;box-shadow: var(--shadow)}
+  .cat-list{display:flex;flex-direction:column;gap:8px}
+  .cat{display:flex;justify-content:space-between;align-items:center;gap:10px;
+       padding:10px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,.03), transparent);
+       cursor:pointer;border:1px solid rgba(255,255,255,.06)}
+  .cat.active{outline:2px solid rgba(34,211,238,.25)}
+  .badge{font-size:12px;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.06)}
+  .card{background:var(--card);border-radius:16px;padding:14px;box-shadow: var(--shadow)}
+  .qhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+  .qtitle{font-size:18px;font-weight:700}
+  .qmeta{font-size:13px;color:var(--muted)}
+  .players{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+  .pbtn{
+    border:1px solid rgba(255,255,255,.08);background:transparent;color:var(--text);
+    padding:8px 12px;border-radius:12px;cursor:pointer
+  }
+  .pbtn.active{background:linear-gradient(90deg, rgba(34,211,238,.20), rgba(34,211,238,.08));
+               border-color: rgba(34,211,238,.5);font-weight:800}
+  .answers{display:grid;gap:8px;margin-top:8px}
+  .ans{
+    border:1px solid rgba(255,255,255,.08);background:transparent;color:var(--text);
+    padding:12px;border-radius:12px;cursor:pointer;text-align:left;font-size:15px
+  }
+  .ans:hover{transform:translateY(-2px)}
+  .ans.correct{
+    background:linear-gradient(90deg, rgba(52,211,153,.18), rgba(52,211,153,.08));
+    border-color:rgba(52,211,153,.6); color:var(--win); font-weight:800
+  }
+  .ans.wrong{
+    background:linear-gradient(90deg, rgba(239,68,68,.14), rgba(239,68,68,.06));
+    border-color:rgba(239,68,68,.55); color:#ffb4b4
+  }
+  .bar{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+  .scores{display:flex;gap:12px;align-items:center}
+  .sc{background:rgba(255,255,255,.06);padding:8px 10px;border-radius:12px}
+  .totals{margin-top:10px}
+  .totals .sc{background:linear-gradient(180deg, rgba(255,255,255,.06), transparent)}
+  .help{font-size:12px;color:var(--muted)}
 </style>
 </head>
-<body>
-<div class="wrap" role="application" aria-label="Kinder-Quiz">
+<body class="">
+<div class="app">
   <header>
     <div>
-      <h1>Kinder-Quiz (10–13) — 2 Spieler</h1>
-      <div class="meta">5 Kategorien × 9 Fragen — Multiple Choice (A–D). Punkt pro richtiger Antwort.</div>
+      <h1>2-Spieler Quiz (10–13) — 5 Kategorien</h1>
+      <div class="muted">Wähle jederzeit eine Kategorie. Vor jeder Frage wählt ihr, wer antwortet. Richtig = farbig & fett.</div>
     </div>
-    <div class="controls">
-      <label class="small muted">Runde</label>
-      <select id="roundSelect"></select>
-      <button id="startBtn">Start</button>
-      <button id="exportTxt" title="Export als TXT-Script">Export TXT</button>
+    <div class="row">
+      <button id="modeBtn" class="btn small" title="Light/Dark umschalten">🌙 Dark / ☀️ Light</button>
+      <button id="resetBtn" class="btn small">🔄 Komplett neu starten</button>
     </div>
   </header>
 
-  <div class="grid" role="main">
-    <div class="card" aria-live="polite">
-      <div id="questionArea">
-        <div class="question" id="questionText">Wähle eine Runde und klicke auf Start.</div>
-        <div class="answers" id="answers"></div>
-      </div>
-
-      <footer>
-        <div class="row small muted" id="progress">Frage 0 / 0</div>
-        <div class="row">
-          <button id="nextBtn" class="btn-ghost">Nächste Frage</button>
-          <button id="revealBtn" class="btn-ghost">Antwort zeigen</button>
-          <button id="resetBtn" class="btn-ghost">Neu starten</button>
-        </div>
-      </footer>
-    </div>
-
-    <aside class="card">
+  <div class="grid">
+    <!-- Seitenleiste -->
+    <aside class="side">
       <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:8px">
-        <div><strong>Spieler</strong></div><div class="muted small">Aktiver Spieler hat blaues Feld</div>
+        <strong>Kategorien</strong>
+        <span class="help">Klick zum Wechseln</span>
       </div>
-      <div class="players" id="players">
-        <div id="p1" class="player active" tabindex="0" role="button" aria-pressed="true">
-          <div><div class="muted">Spieler 1</div><div class="big" id="score1">0</div></div>
-          <div><button id="p1Btn">P1 aktiv</button></div>
-        </div>
-        <div id="p2" class="player" tabindex="0" role="button" aria-pressed="false">
-          <div><div class="muted">Spieler 2</div><div class="big" id="score2">0</div></div>
-          <div><button id="p2Btn">P2 aktiv</button></div>
+      <div id="catList" class="cat-list"></div>
+
+      <hr style="border:none;height:1px;background:rgba(255,255,255,.06);margin:12px 0">
+
+      <div>
+        <strong>Gesamtwertung (Kategorie-Siege)</strong>
+        <div class="totals row" style="margin-top:8px">
+          <div class="sc">Spieler 1: <span id="tot1">0</span></div>
+          <div class="sc">Spieler 2: <span id="tot2">0</span></div>
         </div>
       </div>
-
-      <hr style="border:none;height:1px;background:rgba(255,255,255,0.03);margin:12px 0">
-
-      <div class="small muted">Spielregeln:</div>
-      <ul class="muted small">
-        <li>Wähle eine Antwort — dann kann die richtige Antwort angezeigt werden.</li>
-        <li>Der aktive Spieler erhält 1 Punkt bei richtiger Antwort (anklicken → Punkt wird automatisch vergeben).</li>
-        <li>Wechsel den aktiven Spieler mit den Buttons im Spielerbereich.</li>
-        <li>Exportiere das TXT-Script (alle Fragen & Antworten) mit "Export TXT".</li>
-      </ul>
     </aside>
+
+    <!-- Hauptbereich -->
+    <main class="main">
+      <div class="card">
+        <div class="qhead">
+          <div>
+            <div class="qtitle" id="qTitle">Kategorie wählen…</div>
+            <div class="qmeta" id="qMeta">–</div>
+          </div>
+          <div class="row">
+            <button id="backToCats" class="btn ghost small" title="Zur Kategorienliste">🏷️ Kategorien</button>
+          </div>
+        </div>
+
+        <div class="row" style="justify-content:space-between">
+          <div>
+            <div class="help">Wer antwortet? (vor dem Klick auf eine Antwort auswählen)</div>
+            <div class="players">
+              <button class="pbtn" id="p1">Spieler 1 antwortet</button>
+              <button class="pbtn" id="p2">Spieler 2 antwortet</button>
+            </div>
+          </div>
+          <div class="scores">
+            <div class="sc">P1 in dieser Kategorie: <strong id="s1">0</strong></div>
+            <div class="sc">P2 in dieser Kategorie: <strong id="s2">0</strong></div>
+          </div>
+        </div>
+
+        <div id="qText" style="margin-top:10px;font-size:17px"></div>
+        <div id="answers" class="answers" aria-live="polite"></div>
+
+        <div class="bar">
+          <div class="help" id="status">–</div>
+          <div class="row">
+            <button id="revealBtn" class="btn ghost small" title="Lösung zeigen (ohne Wertung)">👁️ Lösung</button>
+            <button id="nextBtn" class="btn small">➡️ Nächste Frage</button>
+          </div>
+        </div>
+      </div>
+    </main>
   </div>
 </div>
 
 <script>
-/* ---------- Fragen-Daten (5 Kategorien × 9 Fragen) ---------- */
-const rounds = [
+/* ---------- Daten: 5 Kategorien × 9 Fragen ---------- */
+const bank = [
   {
-    title: "Kategorie 1 – Allgemeinwissen",
+    name: "Allgemeinwissen",
     qs: [
-      {q: "Welcher Planet ist der größte in unserem Sonnensystem?", opts:["Mars","Erde","Jupiter","Venus"], a:2},
-      {q: "Wie viele Bundesländer hat Deutschland?", opts:["15","18","16","14"], a:2},
-      {q: "Wer malte die Mona Lisa?", opts:["Pablo Picasso","Leonardo da Vinci","Vincent van Gogh","Claude Monet"], a:1},
-      {q: "Wie nennt man ein fünfseitiges Polygon?", opts:["Quadrat","Hexagon","Pentagon","Trapez"], a:2},
-      {q: "Welches Tier kann am längsten ohne Wasser auskommen?", opts:["Elefant","Wüstenfuchs","Kamel","Giraffe"], a:2},
-      {q: "Wie viele Knochen hat der menschliche Körper als Erwachsener?", opts:["230","206","190","212"], a:1},
-      {q: "Welche Farbe hat das Blut eines Hummers?", opts:["Blau","Rot","Grün","Gelb"], a:0},
-      {q: "Welches ist das schnellste Landtier der Welt?", opts:["Gepard","Strauß","Leopard","Antilope"], a:0},
-      {q: "Wie viele Kontinente gibt es auf der Erde?", opts:["5","7","6","8"], a:1}
+      {q:"Wie viele Minuten hat eine Stunde?", opts:["50","60","90","100"], a:1},
+      {q:"Welches Land hat die Form eines Stiefels?", opts:["Italien","Spanien","Frankreich","Griechenland"], a:0},
+      {q:"Wer malte die „Mona Lisa“?", opts:["Vincent van Gogh","Pablo Picasso","Leonardo da Vinci","Michelangelo"], a:2},
+      {q:"In welchem Kontinent liegt Ägypten?", opts:["Afrika","Asien","Europa","Australien"], a:0},
+      {q:"Welches ist der längste Fluss der Welt?", opts:["Nil","Amazonas","Donau","Mississippi"], a:1},
+      {q:"Welcher Planet ist der Sonne am nächsten?", opts:["Merkur","Venus","Erde","Mars"], a:0},
+      {q:"Was ist das größte Land der Welt (Fläche)?", opts:["USA","China","Russland","Kanada"], a:2},
+      {q:"Welche Farbe entsteht aus Blau + Gelb?", opts:["Grün","Lila","Orange","Braun"], a:0},
+      {q:"Wie viele Kontinente gibt es auf der Erde?", opts:["5","6","7","8"], a:2}
     ]
   },
-
   {
-    title: "Kategorie 2 – Natur & Wissenschaft",
+    name: "Natur & Tiere",
     qs: [
-      {q:"Wie nennt man den Prozess, bei dem Pflanzen aus Sonnenlicht Energie gewinnen?", opts:["Fermentation","Photosynthese","Verdunstung","Osmose"], a:1},
-      {q:"Welches Gas atmen Menschen hauptsächlich aus?", opts:["Sauerstoff","Kohlendioxid","Stickstoff","Helium"], a:1}, // NOTE: user earlier had reversed; keep as displayed (intended Q: exhale CO2)
-      {q:"Wie viele Zähne hat ein erwachsener Mensch normalerweise?", opts:["30","32","28","34"], a:1},
-      {q:"Was ist der härteste natürliche Stoff auf der Erde?", opts:["Stahl","Diamant","Quarz","Titan"], a:1},
-      {q:"Wie heißt das größte Organ des menschlichen Körpers?", opts:["Leber","Herz","Haut","Gehirn"], a:2},
-      {q:"Welche Blutgruppe ist am seltensten?", opts:["0+","A+","B-","AB-"], a:3},
-      {q:"Wie nennt man das Studium von Fossilien?", opts:["Astronomie","Paläontologie","Geologie","Archäologie"], a:1},
-      {q:"Wie viele Planeten hat unser Sonnensystem?", opts:["7","8","9","10"], a:1},
-      {q:"Welches Tier legt die größten Eier?", opts:["Walhai","Strauß","Krokodil","Schildkröte"], a:1}
+      {q:"Welches Tier ist das schnellste an Land?", opts:["Gepard","Löwe","Pferd","Strauß"], a:0},
+      {q:"Wie nennt man ein junges Pferd?", opts:["Kalb","Fohlen","Lamm","Küken"], a:1},
+      {q:"Können Pinguine fliegen?", opts:["Ja","Nein","Nur Jungtiere","Nur manche Arten"], a:1},
+      {q:"Wie heißt das größte Säugetier der Welt?", opts:["Afrikanischer Elefant","Blauwal","Nilpferd","Pottwal"], a:1},
+      {q:"Welches Tier lebt in einem Bau und sammelt Eicheln?", opts:["Eichhörnchen","Fuchs","Maulwurf","Biber"], a:0},
+      {q:"Was brauchen Pflanzen außer Wasser und Licht zum Wachsen?", opts:["Kohlendioxid","Milch","Kochsalz","Zucker"], a:0},
+      {q:"Wie nennt man Tiere, die nachts aktiv sind?", opts:["Tagaktiv","Nachtaktiv","Dämmerungsaktiv","Winterschläfer"], a:1},
+      {q:"Welche Farbe hat ein Eisbärenfell wirklich (unter dem weißen Fell)?", opts:["Weiß","Braun","Transparent","Grau"], a:2},
+      {q:"Welcher Vogel kann rückwärts fliegen?", opts:["Adler","Spatz","Taube","Kolibri"], a:3}
     ]
   },
-
   {
-    title: "Kategorie 3 – Geschichte",
+    name: "Technik & Erfindungen",
     qs: [
-      {q:"In welchem Jahr fiel die Berliner Mauer?", opts:["1987","1989","1991","1993"], a:1},
-      {q:"Wer war der erste Präsident der USA?", opts:["Abraham Lincoln","George Washington","Thomas Jefferson","John Adams"], a:1},
-      {q:"Welches Land baute als erstes eine öffentliche Eisenbahnstrecke?", opts:["Deutschland","England","USA","Frankreich"], a:1},
-      {q:"Wer war Kleopatra?", opts:["Eine römische Kaiserin","Eine ägyptische Königin","Eine griechische Philosophin","Eine chinesische Herrscherin"], a:1},
-      {q:"Wie hieß das Schiff, mit dem Christoph Kolumbus 1492 segelte?", opts:["Mayflower","Victoria","Santa Maria","Endurance"], a:2},
-      {q:"In welchem Jahr begann der Erste Weltkrieg?", opts:["1912","1914","1916","1918"], a:1},
-      {q:"Wer erfand den Buchdruck in Europa?", opts:["Johannes Gutenberg","Leonardo da Vinci","Galileo Galilei","Isaac Newton"], a:0},
-      {q:"Welches Land wurde früher 'Persien' genannt?", opts:["Irak","Iran","Syrien","Türkei"], a:1},
-      {q:"Wer war der erste Mensch im Weltall?", opts:["Juri Gagarin","Neil Armstrong","Buzz Aldrin","Alan Shepard"], a:0}
+      {q:"Wer erfand das Telefon?", opts:["Alexander Graham Bell","Thomas Edison","Nikola Tesla","Steve Jobs"], a:0},
+      {q:"Was bedeutet „www“ im Internet?", opts:["World Wide Web","Web World Wide","Wide World Web","World Web Wide"], a:0},
+      {q:"Wie nennt man die Maschine, die Fliegen ermöglicht?", opts:["Flugzeug","Helikopter","Rakete","Drohne"], a:0},
+      {q:"In welchem Jahr wurde das erste iPhone vorgestellt?", opts:["2005","2006","2007","2008"], a:2},
+      {q:"Welcher Erfinder baute die Glühbirne (serienreif)?", opts:["Thomas Edison","Nikola Tesla","James Watt","Alexander Bell"], a:0},
+      {q:"Was ist ein QR-Code?", opts:["Zweidimensionaler Strichcode","App-Symbol","Computerchip","Sensor"], a:0},
+      {q:"Welche Konsole brachte Nintendo 2006 heraus (mit Bewegungssteuerung)?", opts:["Wii","Switch","GameCube","DS"], a:0},
+      {q:"Wofür steht die Abkürzung „USB“?", opts:["Universal Serial Bus","United System Bus","Universal System Board","Unified Serial Board"], a:0},
+      {q:"Wie nennt man den kleinen Computer/Prozessor im Handy?", opts:["Mikrocontroller","Netzteil","Grafikkarte","Festplatte"], a:0}
     ]
   },
-
   {
-    title: "Kategorie 4 – Technik & Erfindungen",
+    name: "Filme, Serien & Spiele",
     qs: [
-      {q:"Wer erfand das Telefon?", opts:["Nikola Tesla","Alexander Graham Bell","Thomas Edison","James Watt"], a:1},
-      {q:"Welche Programmiersprache wird oft für Webseiten verwendet?", opts:["Python","JavaScript","C++","Swift"], a:1},
-      {q:"Womit misst man elektrische Spannung?", opts:["Thermometer","Voltmeter","Amperemeter","Barometer"], a:1},
-      {q:"In welchem Jahr wurde das erste iPhone vorgestellt?", opts:["2005","2007","2009","2011"], a:1},
-      {q:"Was ist die Hauptfunktion eines Routers?", opts:["Daten speichern","Geräte mit dem Internet verbinden","Bilder bearbeiten","Musik abspielen"], a:1},
-      {q:"Wie nennt man die kleinste Speichereinheit eines Computers?", opts:["Megabyte","Kilobyte","Bit","Byte"], a:2},
-      {q:"Welches Unternehmen entwickelte Windows?", opts:["Apple","IBM","Microsoft","Intel"], a:2},
-      {q:"Welche Energiequelle nutzt ein Solarpanel?", opts:["Wind","Sonnenlicht","Wasser","Erdöl"], a:1},
-      {q:"Was bedeutet 'www' in einer Internetadresse?", opts:["World Wide Webbing","World Wide Web","Wireless Web World","Wide World Web"], a:1}
+      {q:"Wie heißt der Junge mit der Blitznarbe?", opts:["Ron Weasley","Harry Potter","Draco Malfoy","Neville Longbottom"], a:1},
+      {q:"In welchem Land lebt der „König der Löwen“ (Filmsetting)?", opts:["Tansania","Südafrika","Kenia","Äthiopien"], a:0},
+      {q:"Wie heißt die Prinzessin, die von Shrek gerettet wird?", opts:["Ariel","Fiona","Belle","Rapunzel"], a:1},
+      {q:"Aus welchem Spiel stammt die Figur „Creeper“?", opts:["Minecraft","Fortnite","Roblox","Terraria"], a:0},
+      {q:"Wer ist der Hauptheld in „Super Mario“?", opts:["Mario","Luigi","Yoshi","Peach"], a:0},
+      {q:"In welchem Film kämpfen Jedi und Sith?", opts:["Star Wars","Star Trek","Dune","Matrix"], a:0},
+      {q:"Wie heißt die gelbe Pokémon-Figur mit roten Backen?", opts:["Pikachu","Evoli","Psyduck","Mew"], a:0},
+      {q:"Welche Farbe hat Sonic der Igel?", opts:["Blau","Rot","Grün","Gelb"], a:0},
+      {q:"Wie heißt die Spielwelt, die aus Klötzen besteht?", opts:["Minecraft","Lego Worlds","Roblox","Trove"], a:0}
     ]
   },
-
   {
-    title: "Kategorie 5 – Sport & Freizeit",
+    name: "Knobel- & Spaßfragen",
     qs: [
-      {q:"Welches Land gewann die Fußball-WM 2014?", opts:["Brasilien","Deutschland","Spanien","Frankreich"], a:1},
-      {q:"Wie viele Spieler hat eine Basketballmannschaft auf dem Feld?", opts:["4","5","6","7"], a:1},
-      {q:"In welcher Sportart gibt es einen 'Knockout'?", opts:["Fußball","Tennis","Boxen","Golf"], a:2},
-      {q:"Wie lang ist ein Marathon?", opts:["20 km","42,195 km","50 km","30 km"], a:1},
-      {q:"Welche Farbe hat das Trikot des Tour-de-France-Führenden?", opts:["Rot","Gelb","Grün","Blau"], a:1},
-      {q:"In welcher Sportart wird ein 'Shuttlecock' verwendet?", opts:["Tennis","Badminton","Baseball","Hockey"], a:1},
-      {q:"Welcher Sport wird oft als 'Königssport' bezeichnet?", opts:["Tennis","Fußball","Basketball","Schwimmen"], a:1},
-      {q:"In welchem Land wurden die Olympischen Spiele 2020 (verschoben auf 2021) ausgetragen?", opts:["China","Japan","Frankreich","Australien"], a:1},
-      {q:"Welche Figur ist kein Schachstein?", opts:["Turm","Springer","Drache","Dame"], a:2}
+      {q:"Was wird beim Trocknen nass?", opts:["Handtuch","Wasser","Schwamm","Seife"], a:0},
+      {q:"Was hat vier Beine, kann aber nicht laufen?", opts:["Hund","Tisch","Katze","Pferd"], a:1},
+      {q:"Wenn du mich hast, willst du mich teilen. Wenn du mich teilst, hast du mich nicht mehr. Was bin ich?", opts:["Geheimnis","Geschenk","Geld","Zeit"], a:0},
+      {q:"Je mehr du wegnimmst, desto größer werde ich. Was bin ich?", opts:["Loch","Schatten","Hunger","Zeit"], a:0},
+      {q:"Was kommt einmal in jeder Minute, aber nie in einer Stunde vor?", opts:["Der Buchstabe M","Eine Sekunde","Der Atem","Der Punkt"], a:0},
+      {q:"Ich habe viele Zähne, beiße aber nicht. Was bin ich?", opts:["Kamm","Säge","Reißverschluss","Gabel"], a:0},
+      {q:"Was läuft, aber hat keine Beine?", opts:["Wasser","Uhr","Auto","Nase"], a:0},
+      {q:"Was kann man brechen, ohne es zu berühren?", opts:["Versprechen","Herz","Glas","Regel"], a:0},
+      {q:"Welcher Monat hat 28 Tage?", opts:["Alle","Nur Februar","Keiner","Manchmal Februar"], a:0}
     ]
   }
 ];
 
-/* ---------- Spiel-Logik ---------- */
-let currentRoundIndex = 0;
-let currentQuestionIndex = 0;
-let scores = [0,0];
-let activePlayer = 0; // 0 = P1, 1 = P2
-let answered = false;
+/* ---------- Zustand / State ---------- */
+const state = {
+  currentCat: 0,
+  currentIdx: 0,
+  activePlayer: null, // 0 oder 1
+  totals: [0,0], // Kategorie-Siege
+  cats: bank.map(()=>({pScore:[0,0], idx:0, done:false, awarded:false}))
+};
 
-const roundSelect = document.getElementById('roundSelect');
-const startBtn = document.getElementById('startBtn');
-const questionText = document.getElementById('questionText');
+/* ---------- DOM Refs ---------- */
+const catList = document.getElementById('catList');
+const qTitle = document.getElementById('qTitle');
+const qMeta = document.getElementById('qMeta');
+const qText = document.getElementById('qText');
 const answersDiv = document.getElementById('answers');
-const progress = document.getElementById('progress');
-const score1 = document.getElementById('score1');
-const score2 = document.getElementById('score2');
-const p1 = document.getElementById('p1');
-const p2 = document.getElementById('p2');
-const p1Btn = document.getElementById('p1Btn');
-const p2Btn = document.getElementById('p2Btn');
+const statusEl = document.getElementById('status');
+const s1 = document.getElementById('s1');
+const s2 = document.getElementById('s2');
+const tot1 = document.getElementById('tot1');
+const tot2 = document.getElementById('tot2');
+const p1Btn = document.getElementById('p1');
+const p2Btn = document.getElementById('p2');
 const nextBtn = document.getElementById('nextBtn');
 const revealBtn = document.getElementById('revealBtn');
+const backBtn = document.getElementById('backToCats');
+const modeBtn = document.getElementById('modeBtn');
 const resetBtn = document.getElementById('resetBtn');
-const exportTxt = document.getElementById('exportTxt');
 
-function populateRounds(){
-  rounds.forEach((r,i)=>{
-    const opt = document.createElement('option');
-    opt.value = i;
-    opt.textContent = r.title;
-    roundSelect.appendChild(opt);
+/* ---------- UI: Kategorienliste ---------- */
+function renderCats(){
+  catList.innerHTML = '';
+  bank.forEach((c, i)=>{
+    const li = document.createElement('div');
+    li.className = 'cat' + (i===state.currentCat?' active':'');
+    const prog = state.cats[i];
+    const total = c.qs.length;
+    const done = prog.done ? '✅' : `${prog.idx}/${total}`;
+    const winner = prog.awarded
+      ? (prog.pScore[0]===prog.pScore[1] ? '🤝' : (prog.pScore[0]>prog.pScore[1] ? '🏆 P1' : '🏆 P2'))
+      : '';
+    li.innerHTML = `<div><strong>${i+1}. ${c.name}</strong><div class="muted" style="font-size:12px">${winner}</div></div>
+                    <div class="badge">${done}</div>`;
+    li.onclick = ()=> switchCategory(i);
+    catList.appendChild(li);
   });
 }
-populateRounds();
 
-function startRound(){
-  currentRoundIndex = parseInt(roundSelect.value || 0,10);
-  currentQuestionIndex = 0;
-  answered = false;
+/* ---------- Kategorie wechseln ---------- */
+function switchCategory(i){
+  state.currentCat = i;
+  state.currentIdx = state.cats[i].idx;
+  state.activePlayer = null; // neue Frage → neu wählen
+  renderCats();
   renderQuestion();
 }
 
+/* ---------- Frage rendern ---------- */
 function renderQuestion(){
-  const round = rounds[currentRoundIndex];
-  const qObj = round.qs[currentQuestionIndex];
-  questionText.textContent = `${currentQuestionIndex+1}. ${qObj.q}`;
+  const c = bank[state.currentCat];
+  const prog = state.cats[state.currentCat];
+
+  // Falls Kategorie fertig: Abschluss anzeigen & Siegerpunkt ggf. vergeben
+  if(prog.idx >= c.qs.length){
+    finalizeCategory(state.currentCat);
+    return;
+  }
+
+  const q = c.qs[prog.idx];
+  qTitle.textContent = `${c.name} — Frage ${prog.idx+1} von ${c.qs.length}`;
+  qMeta.textContent = `Wählt zuerst den antwortenden Spieler.`;
+  qText.textContent = q.q;
+  s1.textContent = prog.pScore[0];
+  s2.textContent = prog.pScore[1];
+  tot1.textContent = state.totals[0];
+  tot2.textContent = state.totals[1];
+  statusEl.textContent = state.activePlayer===null ? "Kein Spieler gewählt." : `Spieler ${state.activePlayer+1} ist dran.`;
+
+  // Spielerbuttons
+  [p1Btn,p2Btn].forEach(b=>b.classList.remove('active'));
+  if(state.activePlayer===0) p1Btn.classList.add('active');
+  if(state.activePlayer===1) p2Btn.classList.add('active');
+
+  // Antworten
   answersDiv.innerHTML = '';
-  progress.textContent = `Frage ${currentQuestionIndex+1} / ${round.qs.length} — ${round.title}`;
-  qObj.opts.forEach((opt, idx)=>{
+  q.opts.forEach((opt, idx)=>{
     const btn = document.createElement('button');
-    btn.className = 'ans-btn';
+    btn.className = 'ans';
     btn.innerHTML = `<strong>${String.fromCharCode(65+idx)})</strong> ${opt}`;
-    btn.onclick = ()=> selectAnswer(idx, btn);
-    btn.onkeydown = (e)=>{ if(e.key==='Enter') selectAnswer(idx,btn) };
+    btn.onclick = ()=> chooseAnswer(idx);
     answersDiv.appendChild(btn);
   });
-  answered = false;
+
+  // Steuerbuttons
+  nextBtn.disabled = true;
+  revealBtn.disabled = false;
 }
 
-function selectAnswer(idx, btn){
-  if(answered) return;
-  answered = true;
-  const qObj = rounds[currentRoundIndex].qs[currentQuestionIndex];
-  const correct = qObj.a;
-  // mark buttons
+/* ---------- Antwort wählen ---------- */
+let locked = false; // sperrt Doppelklicks
+function chooseAnswer(idx){
+  if(locked) return;
+  const prog = state.cats[state.currentCat];
+  const q = bank[state.currentCat].qs[prog.idx];
+  if(state.activePlayer===null){
+    pulse(statusEl, "Bitte zuerst Spieler wählen! ↑", true);
+    return;
+  }
+  locked = true;
+
+  // markiere richtige/falsche
   [...answersDiv.children].forEach((b,i)=>{
-    if(i === correct){
-      b.classList.add('correct');
-      b.innerHTML = `<strong>${String.fromCharCode(65+i)})</strong> ${rounds[currentRoundIndex].qs[currentQuestionIndex].opts[i]}  ✅`;
-    } else if(i === idx){
-      if(i !== correct){
-        b.classList.add('wrong');
-      }
-    }
+    if(i===q.a){ b.classList.add('correct'); b.innerHTML = `<strong>${String.fromCharCode(65+i)})</strong> ${q.opts[i]} ✅`; }
+    if(i===idx && i!==q.a){ b.classList.add('wrong'); }
     b.disabled = true;
   });
-  // assign point if correct
-  if(idx === correct){
-    scores[activePlayer] += 1;
-    updateScores();
+
+  // Punkte
+  if(idx===q.a){
+    prog.pScore[state.activePlayer] += 1;
+    s1.textContent = prog.pScore[0];
+    s2.textContent = prog.pScore[1];
+    pulse(statusEl, `Richtig! Punkt für Spieler ${state.activePlayer+1}.`);
+  }else{
+    pulse(statusEl, `Falsch. Richtig ist: ${String.fromCharCode(65+q.a)}) ${q.opts[q.a]}`, true);
   }
+
+  // Nächste aktivieren
+  nextBtn.disabled = false;
+  revealBtn.disabled = true;
 }
 
-function updateScores(){
-  score1.textContent = scores[0];
-  score2.textContent = scores[1];
-}
-
-p1Btn.addEventListener('click', ()=> setActive(0));
-p2Btn.addEventListener('click', ()=> setActive(1));
-p1.addEventListener('click', ()=> setActive(0));
-p2.addEventListener('click', ()=> setActive(1));
-
-function setActive(i){
-  activePlayer = i;
-  if(i===0){ p1.classList.add('active'); p2.classList.remove('active'); }
-  else { p2.classList.add('active'); p1.classList.remove('active'); }
-}
-
-nextBtn.addEventListener('click', ()=>{
-  const round = rounds[currentRoundIndex];
-  if(currentQuestionIndex < round.qs.length-1){
-    currentQuestionIndex++;
-    renderQuestion();
-  } else {
-    alert(`Runde beendet! ${round.title}\nPunkte: Spieler1 = ${scores[0]}, Spieler2 = ${scores[1]}`);
-  }
-});
-
+/* ---------- Lösung zeigen (ohne Wertung) ---------- */
 revealBtn.addEventListener('click', ()=>{
-  // reveal correct without awarding points
-  if(answered) return;
-  const qObj = rounds[currentRoundIndex].qs[currentQuestionIndex];
-  const correct = qObj.a;
-  [...answersDiv.children].forEach((b,i)=> {
-    if(i===correct) { b.classList.add('correct'); b.innerHTML = `<strong>${String.fromCharCode(65+i)})</strong> ${qObj.opts[i]}  ✅`; }
+  if(locked) return;
+  const prog = state.cats[state.currentCat];
+  const q = bank[state.currentCat].qs[prog.idx];
+  [...answersDiv.children].forEach((b,i)=>{
+    if(i===q.a){ b.classList.add('correct'); b.innerHTML = `<strong>${String.fromCharCode(65+i)})</strong> ${q.opts[i]} ✅`; }
     b.disabled = true;
   });
-  answered = true;
+  pulse(statusEl, `Richtig wäre: ${String.fromCharCode(65+q.a)}) ${q.opts[q.a]}`, true);
+  nextBtn.disabled = false;
+  revealBtn.disabled = true;
+  locked = true;
 });
 
-resetBtn.addEventListener('click', ()=>{
-  if(confirm("Neu starten? Punktestand und Frageindex werden zurückgesetzt.")){
-    scores = [0,0];
-    updateScores();
-    currentQuestionIndex = 0;
-    answered = false;
-    renderQuestion();
+/* ---------- Nächste Frage ---------- */
+nextBtn.addEventListener('click', ()=>{
+  const prog = state.cats[state.currentCat];
+  prog.idx += 1;
+  state.currentIdx = prog.idx;
+  state.activePlayer = null;
+  locked = false;
+  renderCats();
+  renderQuestion();
+});
+
+/* ---------- Kategorie finalisieren + Siegerpunkt vergeben ---------- */
+function finalizeCategory(catIndex){
+  const c = bank[catIndex];
+  const prog = state.cats[catIndex];
+
+  // Siegerpunkt nur einmal vergeben
+  if(!prog.awarded){
+    if(prog.pScore[0] > prog.pScore[1]) state.totals[0] += 1;
+    else if(prog.pScore[1] > prog.pScore[0]) state.totals[1] += 1;
+    prog.awarded = true;
+    prog.done = true;
   }
+
+  // Anzeige
+  qTitle.textContent = `${c.name} — beendet`;
+  const verdict = prog.pScore[0]===prog.pScore[1]
+    ? "Unentschieden – kein Kategorienpunkt vergeben."
+    : (prog.pScore[0]>prog.pScore[1] ? "🏆 Kategorie-Sieg für Spieler 1!" : "🏆 Kategorie-Sieg für Spieler 2!");
+  qMeta.textContent = verdict;
+  qText.innerHTML = `
+    <div class="row" style="gap:12px;flex-wrap:wrap">
+      <div class="sc">Endstand ${c.name} — P1: <strong>${prog.pScore[0]}</strong></div>
+      <div class="sc">Endstand ${c.name} — P2: <strong>${prog.pScore[1]}</strong></div>
+    </div>
+  `;
+  answersDiv.innerHTML = `
+    <button class="btn" onclick="switchCategory(findNextOpen())">➡️ Nächste offene Kategorie</button>
+  `;
+  s1.textContent = prog.pScore[0];
+  s2.textContent = prog.pScore[1];
+  tot1.textContent = state.totals[0];
+  tot2.textContent = state.totals[1];
+  statusEl.textContent = "Kategorie abgeschlossen. Du kannst die nächste Kategorie wählen.";
+  nextBtn.disabled = true;
+  revealBtn.disabled = true;
+  renderCats();
+
+  // Wenn alle fertig: Gesamtfazit
+  if(state.cats.every(x=>x.done)){
+    const overall = state.totals[0]===state.totals[1]
+      ? "Gesamt: 🤝 Unentschieden!"
+      : (state.totals[0]>state.totals[1] ? "Gesamt: 🏆 Spieler 1 gewinnt!" : "Gesamt: 🏆 Spieler 2 gewinnt!");
+    answersDiv.innerHTML = `
+      <div class="row" style="gap:10px;flex-wrap:wrap">
+        <div class="sc">Kategorie-Siege — P1: <strong>${state.totals[0]}</strong></div>
+        <div class="sc">Kategorie-Siege — P2: <strong>${state.totals[1]}</strong></div>
+      </div>
+      <p class="qmeta" style="margin-top:6px">${overall}</p>
+      <div class="row" style="margin-top:8px">
+        <button class="btn" onclick="resetAll()">🔁 Nochmal spielen</button>
+      </div>
+    `;
+  }
+}
+
+function findNextOpen(){
+  const i = bank.findIndex((_,idx)=>!state.cats[idx].done);
+  return i===-1 ? 0 : i;
+}
+
+/* ---------- Hilfen ---------- */
+function pulse(el, text, warn=false){
+  el.textContent = text;
+  el.style.color = warn ? (getComputedStyle(document.body).getPropertyValue('--warn')) : 'inherit';
+  el.animate([{opacity:0.3},{opacity:1}],{duration:250,iterations:1});
+}
+
+/* ---------- Controls ---------- */
+p1Btn.addEventListener('click', ()=>{state.activePlayer=0; renderQuestion();});
+p2Btn.addEventListener('click', ()=>{state.activePlayer=1; renderQuestion();});
+backBtn.addEventListener('click', ()=> renderCats());
+
+modeBtn.addEventListener('click', ()=>{
+  document.body.classList.toggle('light');
 });
 
-startBtn.addEventListener('click', startRound);
+resetBtn.addEventListener('click', resetAll);
 
-/* Export TXT: erzeugt plain text mit allen Fragen und Lösungen */
-exportTxt.addEventListener('click', ()=>{
-  let txt = "Kinder-Quiz (10–13) — Export\n\n";
-  rounds.forEach((r,ri)=>{
-    txt += `${ri+1}. ${r.title}\n\n`;
-    r.qs.forEach((q,qi)=>{
-      txt += `${qi+1}. ${q.q}\n`;
-      q.opts.forEach((o,oi)=>{
-        const letter = String.fromCharCode(65+oi);
-        const mark = (oi===q.a ? " <-- RICHTIG" : "");
-        txt += `   ${letter}) ${o}${mark}\n`;
-      });
-      txt += "\n";
-    });
-    txt += "----------------------------------------\n\n";
-  });
-  // download
-  const blob = new Blob([txt], {type:'text/plain;charset=utf-8'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = 'kinder_quiz_export.txt';
-  document.body.appendChild(a); a.click();
-  a.remove(); URL.revokeObjectURL(url);
-});
+function resetAll(){
+  state.currentCat = 0;
+  state.currentIdx = 0;
+  state.activePlayer = null;
+  state.totals = [0,0];
+  state.cats = bank.map(()=>({pScore:[0,0], idx:0, done:false, awarded:false}));
+  locked = false;
+  renderCats();
+  renderQuestion();
+}
 
-/* init UI */
-roundSelect.value = 0;
-startRound();
-updateScores();
+/* ---------- Init ---------- */
+renderCats();
+switchCategory(0);
 </script>
 </body>
 </html>
